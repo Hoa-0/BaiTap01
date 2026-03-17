@@ -1,0 +1,310 @@
+{
+  "paragraphs": [
+    {
+      "text": "%pyspark\n\nimport numpy as np",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_1",
+      "id": "paragraph_1",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\n# SV định nghĩa CaroEnv dựa trên bài tập về nhà tuần trước. \n# Code phía dưới đặt trường hợp: Board luôn là hình vuông. Nếu ô chưa đánh thì giá trị là 0, ô đã đánh X (người) thì là 1, ô đánh O (AI) là -1. \n# Hàm getScore(self, p) nhận p là người chơi (1/-1), trả vể điểm. \nclass CaroEnv:\n    def __init__(self, length=10):\n        self.length = length\n        self.board = np.zeros((length, length), dtype=int)\n        self.curP = 1      # Người chơi 1 (X) đi trước\n        self.term = False  # True khi có người thắng\n        self.trunc = False  # True khi bảng đầy (hòa)\n\n    def _check_win(self, p):\n        b = self.board\n        n = self.length\n        for i in range(n):\n            for j in range(n):\n                if b[i][j] != p:\n                    continue\n                # Ngang\n                if j + 4 < n and all(b[i][j+k] == p for k in range(5)):\n                    return True\n                # Dọc\n                if i + 4 < n and all(b[i+k][j] == p for k in range(5)):\n                    return True\n                # Chéo xuống phải\n                if i + 4 < n and j + 4 < n and all(b[i+k][j+k] == p for k in range(5)):\n                    return True\n                # Chéo xuống trái\n                if i + 4 < n and j - 4 >= 0 and all(b[i+k][j-k] == p for k in range(5)):\n                    return True\n        return False\n\n    def getScore(self, p):\n        return 1 if self._check_win(p) else 0\n\n    def step(self, a):\n        row, col = a // self.length, a % self.length\n        self.board[row][col] = self.curP\n        if self._check_win(self.curP):\n            self.term = True\n        elif np.all(self.board != 0):\n            self.trunc = True\n        if not self.term and not self.trunc:\n            self.curP = -self.curP\n        return self.getState(), 0, a, self.term or self.trunc\n\n    def getState(self):\n        return tuple(tuple(int(x) for x in row) for row in self.board)",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_2",
+      "id": "paragraph_2",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\n# Node là nút trong cây, gồm các thuộc tính: \n# s: Trạng thái. \n# children: DS các nút con. \n# parent: Nút cha trước đó đã mở rộng để đến nút này. \n# a: Action để từ nút cha qua nút này. \n# Hàm addChild: Thêm nút con của nút này. \nclass Node:\n    def __init__(self, s):\n        self.s = s\n        self.parent = None\n        self.children = []\n        self.a = None\n        \n    def addChild(self, child, a):\n        self.children.append(child)\n        child.a = a\n        child.parent = self",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_3",
+      "id": "paragraph_3",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\nimport random\n\nclass MCTS:\n    # Model: Hàm model nhận vào trạng thái và hàm lambda nhận tham số là DS các hành động khả thi. Hàm lambda này sẽ trả về hành động được chọn. \n    # c: Hệ số c trong UCB. \n    # nChildren: Số nút con mở rộng tối đa ở bước expansion. \n    # q, n: Dict có khóa là trạng thái, giá trị là q và n. \n    def __init__(self, model, c, nChildren):\n        self.c = c\n        self.model = model\n        self.nChildren = nChildren\n        self.q = {}\n        self.n = {}\n        \n    def __updateN(self, node):\n        if node.s not in self.n:\n            self.n[node.s] = 0\n        self.n[node.s] += 1\n        \n    def __updateQ(self, node, added):\n        if node.s not in self.q:\n            self.q[node.s] = 0\n        self.q[node.s] += added\n    \n    def __select(self, leaves):\n        return self.policy(leaves)\n    \n    def __expand(self, leaves, node):\n        chosenActions = set()\n        for _ in range(self.nChildren):\n            try:\n                # Model chỉ nhận ngẫu nhiên các hành động khả thi không có trong chosenActions thông qua hàm lambda. \n                s, _, a, term, trunc = self.model(node.s, lambda actions: random.choice([x for x in actions if x not in chosenActions]))\n            except IndexError:\n                break\n            except Exception as e:\n                print(e)\n            chosenActions.add(a)\n            child = Node(s)\n            node.addChild(child, a)\n            if not term and not trunc: leaves.append(child)\n        leaves.remove(node)\n        return node.children\n        \n    def __simulate(self, node, path):\n        rSum = 0\n        term, trunc = False, False\n        s = node.s\n        while not term and not trunc:\n            s, r, a, term, trunc = self.model(s, lambda actions: random.choice(actions))\n            rSum += r\n            child = Node(s)\n            child.a = a\n            path.append(child)\n        return rSum\n            \n    def __backup(self, path, rSum):\n        for node in path:\n            self.__updateQ(node, rSum)\n            self.__updateN(node)\n    \n    def play(self, s, n, nExp):\n        root = Node(s)\n        leaves = [root]\n        \n        for i in range(n):\n            print(f'Learning cycle #{i}')\n            if len(leaves) == 0: break\n            # 4 bước: Selection, expansion, simulation, backup. \n            # 2 bước cuối là thí nghiệm, có thể chạy nhiều lần. \n            selected = self.__select(leaves)\n            children = self.__expand(leaves, selected)\n            for _ in range(nExp):\n                for child in children:\n                    path = [root, selected, child]\n                    rSum = self.__simulate(child, path)\n                    self.__backup(path, rSum)\n        \n        return max(root.children, key=lambda o: self.q.get(o.s, 0)).a\n    \n    def policy(self, nodes):\n        # Hàm chính sách UCB. \n        # Chọn theo hàm q + c * sqrt(np.log(N + 1) / (n + 0.00001))\n        N = sum(self.n.get(node.s, 0) for node in nodes)\n        return max(nodes, key=lambda node: self.q.get(node.s, 0) + self.c * np.sqrt(np.log(N + 1) / (self.n.get(node.s, 0) + 0.00001)))",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_4",
+      "id": "paragraph_4",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\ndef f(env, a):\n    preScore = env.getScore(-1)\n    s, _, _, _ = env.step(a)\n    score = env.getScore(-1)\n    return s, score - preScore, a, env.term, env.trunc\n\ndef envModel(s, afunc):\n    # Load env from state\n    env = CaroEnv()\n    env.board = np.array(s)\n    \n    p1, p2 = 0, 0\n    for i in range(env.length):\n        for j in range(env.length):\n            if s[i][j] == 1: p1 += 1\n            elif s[i][j] == -1: p2 += 1\n    \n    env.curP = 1 if p1 == p2 else -1\n    \n    actions = []\n    for i in range(len(s)):\n        for j in range(len(s[0])):\n            if s[i][j] == 0:\n                actions.append(len(s[0]) * i + j)\n    \n    if len(actions) == 0: return s, 0, None, False, True\n    return f(env, afunc(actions))",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_5",
+      "id": "paragraph_5",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\nenv = CaroEnv()\nz.angularBind('pos', '')\n\ndef updateAngular():\n    z.angularBind('board', env.board)\n    z.angularBind('scorex', env.getScore(1))\n    z.angularBind('scoreo', env.getScore(-1))\nupdateAngular()",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_6",
+      "id": "paragraph_6",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\nagent = MCTS(envModel, 1, 64)\nboard = np.zeros((env.length, env.length)).tolist()\nagent.play(tuple([tuple(x) for x in board]), 100, 5)",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T12:55:23+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_7",
+      "id": "paragraph_7",
+      "dateCreated": "2026-03-17T12:55:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%angular\n\n<style>\n  .caro-table td {\n    width: 34px;\n    height: 34px;\n    border: 1px solid #666;\n    text-align: center;\n    vertical-align: middle;\n    cursor: pointer;\n    font-size: 20px;\n    font-weight: bold;\n    background-color: #fffde7;\n  }\n  .caro-table td:hover {\n    background-color: #fff9c4;\n  }\n  .player-x { color: #1565c0; }\n  .player-o { color: #c62828; }\n  .caro-score { font-size: 16px; margin-bottom: 8px; }\n</style>\n<div>\n  <div class=\"caro-score\">\n    Score X: <strong>{{scorex}}</strong>, score O: <strong>{{scoreo}}</strong>\n  </div>\n  <table class=\"caro-table\" style=\"border-collapse:collapse;\">\n    <tr ng-repeat=\"(i, row) in board track by $index\">\n      <td ng-repeat=\"(j, cell) in row track by $index\"\n          ng-click=\"z.angularBind('pos', (i * board.length + j).toString())\">\n        <span ng-if=\"cell == -1\" class=\"player-o\">O</span>\n        <span ng-if=\"cell == 1\" class=\"player-x\">X</span>\n        <span ng-if=\"cell == 0\">&nbsp;</span>\n      </td>\n    </tr>\n  </table>\n</div>",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T13:02:57+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "html",
+          "editOnDblClick": true
+        },
+        "editorMode": "ace/mode/html"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_8",
+      "id": "paragraph_8",
+      "dateCreated": "2026-03-17T13:00:00+0700",
+      "status": "FINISHED"
+    },
+    {
+      "text": "%pyspark\n\npos = z.angular('pos')\nif pos:\n    pos = int(pos)\n    _ = env.step(pos)\n    updateAngular()\n    a = agent.play(env.getState(), 1, 5)\n    _ = env.step(a)\n    updateAngular()",
+      "user": "anonymous",
+      "dateUpdated": "2026-03-17T13:02:57+0700",
+      "config": {
+        "colWidth": 12.0,
+        "fontSize": 9,
+        "enabled": true,
+        "results": {},
+        "editorSetting": {
+          "language": "python",
+          "editOnDblClick": false,
+          "completionKey": "TAB",
+          "completionSupport": true
+        },
+        "editorMode": "ace/mode/python"
+      },
+      "settings": {
+        "params": {},
+        "forms": {}
+      },
+      "results": {
+        "code": "SUCCESS",
+        "msg": []
+      },
+      "apps": [],
+      "runtimeInfos": {},
+      "progressUpdateIntervalMs": 500,
+      "jobName": "paragraph_9",
+      "id": "paragraph_9",
+      "dateCreated": "2026-03-17T13:02:00+0700",
+      "status": "FINISHED"
+    }
+  ],
+  "name": "Lab_#1",
+  "id": "LAB_RL_1",
+  "defaultInterpreterGroup": "spark",
+  "version": "0.8.2",
+  "noteParams": {},
+  "noteForms": {},
+  "angularObjects": {},
+  "config": {
+    "isZeppelinNotebookCronEnable": false
+  },
+  "info": {}
+}
